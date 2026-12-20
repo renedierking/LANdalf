@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-20
+
 ### Frontend rewrite
 
 - The UI is now built with Svelte instead of Blazor WebAssembly and has a new design: every device is a switch that lights up when the device is online.
@@ -32,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Timestamps were returned without a UTC marker and shown shifted by the time zone.
 - Recurring schedules near midnight ran on the wrong day. Existing schedules now show the days they really run on; please check them.
 - The device dialog no longer accepts invalid input, and the message after toggling a schedule is correct.
+
+## [1.1.0] - 2026-04-11
 
 ### Added
 
@@ -92,5 +96,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Real-time device status monitoring
 - OpenAPI/Swagger API documentation
 
-[Unreleased]: https://github.com/renedierking/LANdalf/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/renedierking/LANdalf/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/renedierking/LANdalf/compare/v1.1.2...v1.2.0
+[1.1.0]: https://github.com/renedierking/LANdalf/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/renedierking/LANdalf/compare/v1.0.0...v1.0.1
