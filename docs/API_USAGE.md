@@ -411,28 +411,7 @@ Current version is **v1**.
 
 ## API Client Libraries
 
-### Using the Generated Client (C#/.NET)
-
-The UI project includes an auto-generated API client (NSwag):
-
-```csharp
-using LANdalf.UI.ApiClient;
-
-var client = new LANdalfApiClient(httpClient);
-
-// Get all devices
-var devices = await client.GetPcDevicesAsync();
-
-// Create device
-await client.CreatePcDeviceAsync(new PcDeviceDTO
-{
-    Name = "New Device",
-    MacAddress = "AA:BB:CC:DD:EE:FF"
-});
-
-// Wake device
-await client.WakePcDeviceAsync(1);
-```
+In development, the API serves its OpenAPI spec at `/openapi/v1.json`. Use it to generate a client for your language. The UI uses a small hand-written client, see `src/UI/src/lib/api.ts`.
 
 ---
 

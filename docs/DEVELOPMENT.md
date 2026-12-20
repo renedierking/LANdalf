@@ -3,10 +3,19 @@
 ## Build and Test
 
 ```bash
-dotnet build LANdalf.slnx   # Build
-dotnet test                  # Test
-docker compose build         # Docker images
+dotnet run --project src/API      # API on http://localhost:5215
+dotnet test                      # API tests
+
+cd src/UI
+npm ci
+npm run dev                      # UI on http://localhost:5173, uses the API above
+npm run check && npm test        # UI type check and tests
+
+# Docker images, from the repository root
+docker compose -f dev/docker/docker-compose.yaml build
 ```
+
+You need the .NET 10 SDK and Node.js 26 LTS.
 
 ---
 
@@ -19,12 +28,6 @@ LANdalf uses a strategy pattern for Minimal API endpoint registration:
 - Strategies are applied in `Program.cs` via `MapMinimalApiStrategies(...)`.
 
 This keeps `Program.cs` focused on composition and makes new endpoint groups plug-in friendly.
-
----
-
-## View preference persistence
-
-The `ViewPreferenceService` (in `src/UI/Services/`) stores the user's chosen view mode (card or table) in the browser's `localStorage` under the key `"view-preference"`. It is registered as a scoped service in `Program.cs` (UI) and injected into the `Home` page component.
 
 ---
 
