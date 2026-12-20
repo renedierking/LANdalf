@@ -1,11 +1,20 @@
 version: 2
+# LANdalf stays on the .NET LTS release. Major .NET versions are upgraded by hand,
+# because packages, dotnet-ef and the Docker images have to move together.
 updates:
   - package-ecosystem: "nuget"
     directory: "/src/API"
     schedule:
       interval: "weekly"
+    ignore:
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "dotnet-ef"
+        update-types: ["version-update:semver-major"]
 
-  - package-ecosystem: "nuget"
+  - package-ecosystem: "npm"
     directory: "/src/UI"
     schedule:
       interval: "weekly"
@@ -14,11 +23,23 @@ updates:
     directory: "/test/API"
     schedule:
       interval: "weekly"
+    ignore:
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "dotnet-ef"
+        update-types: ["version-update:semver-major"]
 
-  - package-ecosystem: "nuget"
-    directory: "/test/UI"
+  - package-ecosystem: "docker"
+    directories: ["/src/API", "/src/UI"]
     schedule:
       interval: "weekly"
+    ignore:
+      - dependency-name: "dotnet/sdk"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "dotnet/aspnet"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

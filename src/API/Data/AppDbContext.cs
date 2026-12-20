@@ -1,5 +1,6 @@
 ﻿using API.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using System.Net;
 using System.Net.NetworkInformation;
 
@@ -11,6 +12,12 @@ namespace API.Data {
 
         public AppDbContext(DbContextOptions<AppDbContext> options)
             : base(options) { }
+
+        // SQLite stores no DateTimeKind. All timestamps are UTC, so mark them as such;
+        // otherwise the JSON has no "Z" and browsers read them as local time.
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) {
+            configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+        }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder) {
             modelBuilder.Entity<PcDevice>()
@@ -58,5 +65,9 @@ namespace API.Data {
             modelBuilder.Entity<DeviceEvent>()
                 .HasIndex(de => new { de.PcDeviceId, de.Timestamp });
         }
+
+        private sealed class UtcDateTimeConverter() : ValueConverter<DateTime, DateTime>(
+            value => value,
+            value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
     }
 }

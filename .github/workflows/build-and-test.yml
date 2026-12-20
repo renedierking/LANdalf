@@ -13,18 +13,17 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  build-and-test:
+  api:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-          dotnet-quality: 'preview'
 
       - name: Restore dependencies
         run: dotnet restore
@@ -32,14 +31,8 @@ jobs:
       - name: Build API
         run: dotnet build src/API/API.csproj --configuration Release --no-restore
 
-      - name: Build UI
-        run: dotnet build src/UI/UI.csproj --configuration Release --no-restore
-
       - name: Test API
         run: dotnet test test/API/API.Tests.csproj --configuration Release --verbosity normal --logger trx --results-directory ./test-results/api --no-restore
-
-      - name: Test UI
-        run: dotnet test test/UI/UI.Tests.csproj --configuration Release --verbosity normal --logger trx --results-directory ./test-results/ui --no-restore
 
       - name: Upload test results
         uses: actions/upload-artifact@v4
@@ -48,3 +41,32 @@ jobs:
           name: test-results
           path: ./test-results
           retention-days: 30
+
+  ui:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/UI
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: src/UI/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run check
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
