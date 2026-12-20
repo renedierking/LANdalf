@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The UI is now built with Svelte instead of Blazor WebAssembly and has a new design: every device is a switch that lights up when the device is online.
 - Image names, ports and settings stay the same. Browsers switch from the old installed app on their own; the UI no longer works offline.
 - The table view with column filters is replaced by grouped switches with a search field.
+- Devices without an IP address show "Status unknown" with a shortcut to add the address, instead of "Offline".
 - If no theme was chosen, the UI follows the system setting.
 - Fonts are served locally instead of from Google.
 - Content security policy and other security headers for the UI.

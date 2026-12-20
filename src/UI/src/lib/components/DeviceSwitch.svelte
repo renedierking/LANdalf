@@ -13,6 +13,12 @@
     ondelete: () => void;
   } = $props();
 
+  // Without an IP address the API cannot check the device and always reports it as offline
+  const status = $derived(
+    device.isOnline ? `Online${device.onlineSince ? ` · ${formatAgo(device.onlineSince, now)}` : ''}`
+    : device.ipAddress ? 'Offline'
+    : 'Status unknown');
+
   const actions = $derived([
     { icon: 'history', label: 'History', run: onhistory },
     { icon: 'edit', label: 'Edit', run: onedit },
@@ -29,12 +35,14 @@
   </button>
   <div>
     <h3 class="text-lg leading-tight font-semibold break-words">{device.name}</h3>
-    <p class="text-mute">
-      {device.isOnline ? `Online${device.onlineSince ? ` · ${formatAgo(device.onlineSince, now)}` : ''}` : 'Offline'}
-    </p>
+    <p class="text-mute">{status}</p>
   </div>
   <div class="text-mute font-mono text-[13px] break-words">
-    <p>{device.ipAddress ?? 'No IP address'}</p>
+    {#if device.ipAddress}
+      <p>{device.ipAddress}</p>
+    {:else}
+      <button class="text-left underline" onclick={onedit} aria-label="Add IP address: {device.name}">Add IP address</button>
+    {/if}
     <p>{device.macAddress}</p>
   </div>
   <div class="mt-auto flex">
