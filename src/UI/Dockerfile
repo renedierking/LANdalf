@@ -1,36 +1,27 @@
-# Build stage
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-ENV DOTNET_EnableWriteXorExecute=0
-ARG VERSION=0.0.0
+# Build stage. The output is static, so build once on the native platform instead of emulating arm64.
+FROM --platform=$BUILDPLATFORM node:26-alpine AS build
 WORKDIR /src
 
-# Copy the project file (when building from src/UI as build context)
-COPY ["UI.csproj", "./"]
-RUN dotnet restore "./UI.csproj"
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci
 
-# Copy everything and publish
 COPY . .
-RUN dotnet publish "./UI.csproj" -c Release -o /app/publish /p:Version=$VERSION
+ARG VERSION=dev
+RUN VERSION=$VERSION npm run build
 
 # Runtime stage - nginx
 FROM nginx:alpine AS runtime
 
-# Install gettext for envsubst support
+# envsubst for the entrypoint
 RUN apk add --no-cache gettext
 
-WORKDIR /usr/share/nginx/html
+COPY --from=build /src/build /usr/share/nginx/html
 
-# Copy published Blazor WASM files
-COPY --from=build /app/publish/wwwroot .
-
-# Copy nginx config as template (envsubst replaces ${NGINX_PORT} at startup)
+# nginx config as template (envsubst replaces ${NGINX_PORT} at startup)
 COPY nginx.conf /etc/nginx/nginx.conf.template
 
-# Copy entrypoint script
 COPY docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod +x /docker-entrypoint.sh
-
-RUN chown -R nginx:nginx /usr/share/nginx/html || true
 
 ENV NGINX_PORT=80
 

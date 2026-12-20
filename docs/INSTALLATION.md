@@ -90,6 +90,7 @@ docker compose down -v
 
 ### Prerequisites
 - [.NET 10.0 SDK or later](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [Node.js 26 LTS](https://nodejs.org/)
 - Modern web browser (Chrome, Firefox, Edge, Safari)
 - PowerShell or Bash terminal
 
@@ -102,11 +103,13 @@ cd LANdalf
 ### Step 2: Build Project
 ```bash
 dotnet build LANdalf.slnx
+npm --prefix src/UI ci
 ```
 
 ### Step 3: Run Tests (Optional)
 ```bash
 dotnet test
+npm --prefix src/UI test
 ```
 
 ### Step 4: Start API (Terminal 1)
@@ -128,24 +131,15 @@ Now listening on: https://localhost:7206
 
 ### Step 5: Start UI (Terminal 2)
 ```bash
-# PowerShell
 cd src/UI
-dotnet run
-
-# Or from root:
-dotnet run --project src/UI/UI.csproj
+npm run dev
 ```
 
-Expected output:
-```
-...
-Now listening on: http://localhost:5245
-Now listening on: https://localhost:7052
-```
+The development server forwards `/api` and `/hubs` to `http://localhost:5215`.
 
 ### Step 6: Open in Browser
-- **UI**: https://localhost:7052 (or http://localhost:5245)
-- **API Docs**: https://localhost:7206/scalar/v1
+- **UI**: http://localhost:5173
+- **API Docs**: http://localhost:5215/scalar/v1
 
 ---
 
@@ -164,7 +158,7 @@ $env:Cors__FrontendUrl="https://your-frontend-url.com"
 
 # Docker (via docker-compose.yaml)
 environment:
-  - Cors__FrontendUrl=https://localhost:7052
+  - Cors__FrontendUrl=http://localhost
 ```
 
 #### Database
@@ -175,12 +169,7 @@ environment:
 
 ### UI Configuration
 
-#### Static Configuration (`src/UI/wwwroot/appsettings.json`)
-```json
-{
-  "ApiBaseAddress": "https://localhost:7206"
-}
-```
+The UI calls the API on its own address, so it needs no API URL. In Docker, set the port with `NGINX_PORT`.
 
 ---
 
@@ -196,19 +185,21 @@ Error: bind: address already in use
 **Solution**: Change ports in `docker-compose.yaml`
 ```yaml
 services:
-  landalf-ui:
-    ports:
-      - "8081:80"  # Changed from 8080
-  landalf-api:
-    ports:
-      - "5001:8080"  # Changed from 5000
+  api:
+    environment:
+      - Cors__FrontendUrl=http://localhost:8081
+  ui:
+    environment:
+      - NGINX_PORT=8081
 ```
+
+The API port (5000) is fixed in the nginx configuration of the UI image.
 
 #### Problem: Containers Won't Start
 ```bash
 # Check logs
-docker compose logs landalf-api
-docker compose logs landalf-ui
+docker compose logs api
+docker compose logs ui
 
 # Full rebuild
 docker compose down -v
@@ -256,18 +247,11 @@ export ASPNETCORE_ENVIRONMENT=Development
 dotnet run --project src/API/API.csproj
 ```
 
-#### Problem: CORS Errors
-```
-Access to XMLHttpRequest blocked by CORS policy
-```
+#### Problem: "Cross-origin request rejected" (403)
 
-**Solution**: Ensure API and UI are on correct ports
-- Default API: https://localhost:7206
-- Default UI: https://localhost:7052
+The API only accepts changes from the address the UI is opened with. This fails if a reverse proxy in front of the UI replaces the `Host` header.
 
-If URLs differ, update:
-1. `src/UI/wwwroot/appsettings.json` with correct API URL
-2. `src/API/appsettings.json` with correct frontend URL
+**Solution**: Let the proxy forward the original `Host` header, or set `Cors__FrontendUrl` on the API to the address shown in the browser, for example `https://landalf.example.com`.
 
 ---
 

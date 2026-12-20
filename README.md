@@ -9,7 +9,7 @@
 [![Latest Release](https://img.shields.io/github/v/release/renedierking/LANdalf?include_prereleases&label=Release&color=brightgreen)](https://github.com/renedierking/LANdalf/releases)
 [![Build and Test](https://github.com/renedierking/LANdalf/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/renedierking/LANdalf/actions/workflows/build-and-test.yml)
 [![.NET Version](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![Blazor](https://img.shields.io/badge/Blazor-WebAssembly-512BD4?logo=blazor&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor)
+[![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)](https://svelte.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
@@ -21,18 +21,19 @@
 
 ## 📖 About
 
-LANdalf is a web-based Wake-on-LAN management platform built with .NET 10.0, Blazor WebAssembly, and MudBlazor. It lets you manage network devices and wake them remotely — deployable in seconds via Docker Compose.
+LANdalf is a web-based Wake-on-LAN management platform built with .NET 10.0 and Svelte. It lets you manage network devices and wake them remotely — deployable in seconds via Docker Compose.
 
 ## ✨ Features
 
 - **Device Management** — Add, edit, and organize network devices with MAC address storage
-- **Device Groups** — Organize devices into named categories (e.g., "Gaming", "Work", "Media Server") for better organization. Card view automatically groups devices, table view includes filterable group column
+- **Device Groups** — Organize devices into named categories (e.g., "Gaming", "Work", "Media Server") for better organization. Devices are shown by group and can be searched
 - **Wake-on-LAN** — Send magic packets to wake sleeping devices remotely
 - **Real-time Device Monitoring** — Automatic background pinging tracks online/offline status with configurable intervals (default 30s)
 - **Live Status Updates** — SignalR WebSocket integration provides instant UI updates when device status changes (no manual refresh needed)
 - **Online Timestamp Tracking** — See when devices came online with user-friendly time display ("5 minutes ago", "2 hours ago")
-- **Card/Table view toggle** — Switch between a card view and a table view with persistent preference (saved to `localStorage`)
-- **Snackbar notifications** — Toast notifications for add, edit, delete, and WoL actions
+- **Wake Schedules** — Wake devices once or on selected weekdays
+- **Light and dark mode** — Follows your system until you choose one
+- **Notifications** — Toast notifications for add, edit, delete, and WoL actions
 - **RESTful API** — Versioned API with OpenAPI documentation ([API Guide](docs/API_USAGE.md))
 - **Docker Ready** — One-command deployment, cross-platform (Windows, Linux, macOS)
 
@@ -105,9 +106,15 @@ docker compose up -d
 ## 🛠️ Development
 
 ```bash
-dotnet build LANdalf.slnx   # Build
-dotnet test                  # Test
-docker compose build         # Docker images
+dotnet run --project src/API      # API on http://localhost:5215
+dotnet test                      # API tests
+
+cd src/UI
+npm ci
+npm run dev                      # UI on http://localhost:5173, uses the API above
+npm run check && npm test        # UI type check and tests
+
+docker compose -f dev/docker/docker-compose.yaml build   # Docker images (from the repository root)
 ```
 
 ### Minimal API extension pattern
@@ -119,10 +126,6 @@ LANdalf uses a strategy pattern for Minimal API endpoint registration:
 - Strategies are applied in `Program.cs` via `MapMinimalApiStrategies(...)`.
 
 This keeps `Program.cs` focused on composition and makes new endpoint groups plug-in friendly.
-
-### View preference persistence
-
-The `ViewPreferenceService` (in `src/UI/Services/`) stores the user's chosen view mode (card or table) in the browser's `localStorage` under the key `"view-preference"`. It is registered as a scoped service in `Program.cs` (UI) and injected into the `Home` page component.
 
 ### Device monitoring configuration
 

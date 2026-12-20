@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: "weekly"
 
-  - package-ecosystem: "nuget"
+  - package-ecosystem: "npm"
     directory: "/src/UI"
     schedule:
       interval: "weekly"
@@ -15,8 +15,8 @@ updates:
     schedule:
       interval: "weekly"
 
-  - package-ecosystem: "nuget"
-    directory: "/test/UI"
+  - package-ecosystem: "docker"
+    directories: ["/src/API", "/src/UI"]
     schedule:
       interval: "weekly"
 

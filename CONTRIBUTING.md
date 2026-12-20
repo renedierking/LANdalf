@@ -4,11 +4,11 @@ Thanks for taking the time to contribute!
 
 ## Quick Start
 
-- Install the .NET SDK referenced in the README.
+- Install the .NET 10 SDK and Node.js 26 LTS.
 - Build: `dotnet build LANdalf.slnx`
-- Test: `dotnet test`
+- Test: `dotnet test` and, in `src/UI`, `npm run check` and `npm test`
 - Run API: `dotnet run --project src/API/API.csproj`
-- Run UI: `dotnet run --project src/UI/UI.csproj`
+- Run UI: `npm ci` and `npm run dev` in `src/UI`
 
 ## Development Guidelines
 
