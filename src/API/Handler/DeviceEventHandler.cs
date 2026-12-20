@@ -19,6 +19,15 @@ namespace API.Handler {
         }
 
         public async Task<IResult> GetEventsByDeviceId(int deviceId, int limit, int offset, CancellationToken cancellationToken) {
+            if (limit is < 1 or > 100 || offset < 0) {
+                return Results.BadRequest(new ProblemDetails {
+                    Type = "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+                    Title = "One or more validation errors occurred.",
+                    Status = StatusCodes.Status400BadRequest,
+                    Detail = "limit must be between 1 and 100, offset must not be negative"
+                });
+            }
+
             var events = await _appDbService.GetDeviceEventsByDeviceIdAsync(deviceId, limit, offset, cancellationToken);
             var result = events.Select(e => e.ToDto()).ToList();
             return Results.Ok(result);

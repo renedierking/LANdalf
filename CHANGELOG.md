@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Frontend rewrite
+
+- The UI is now built with Svelte instead of Blazor WebAssembly and has a new design: every device is a switch that lights up when the device is online.
+- Image names, ports and settings stay the same. Browsers switch from the old installed app on their own; the UI no longer works offline.
+- The table view with column filters is replaced by grouped switches with a search field.
+- Devices without an IP address show "Status unknown" with a shortcut to add the address, instead of "Offline".
+- If no theme was chosen, the UI follows the system setting.
+- Fonts are served locally instead of from Google.
+- Content security policy and other security headers for the UI.
+
+### Security
+
+- Updated the .NET packages to 10.0.16, which fixes a denial-of-service vulnerability in SignalR (GHSA-334f-vvp4-7g6p).
+- **The sample compose files bind the API to `127.0.0.1`.** It is now reachable only through the UI (`http://<host>/api/...`). If you call port 5000 from other machines, switch to the UI port. Existing compose files keep working; change `ASPNETCORE_URLS` to `http://127.0.0.1:5000` to benefit.
+- Write requests and the SignalR hub reject foreign `Origin` headers, so other websites can no longer wake or delete devices. Behind a reverse proxy, forward the original `Host` header or set `Cors__FrontendUrl`.
+- Rate limiting: 300 requests per minute and client IP.
+- Stricter validation: name required (max. 64), group max. 64, MAC exactly 6 bytes, broadcast IPv4 only, history `limit` 1-100.
+- Exception messages are no longer returned outside development.
+
+### Fixed
+
+- Live status updates did not work in Docker because nginx did not forward `/hubs/`.
+- Timestamps were returned without a UTC marker and shown shifted by the time zone.
+- Recurring schedules near midnight ran on the wrong day. Existing schedules now show the days they really run on; please check them.
+- The device dialog no longer accepts invalid input, and the message after toggling a schedule is correct.
+
 ### Added
 
 - **Device Groups** — Organize devices into named categories (e.g., "Gaming", "Work", "Media Server"). New nullable `GroupName` field on `PcDevice` model enables lightweight categorization. Card view displays devices grouped by category with "Ungrouped" section for unassigned devices (sorted last). Table view includes filterable `GroupName` column. Group badge (MudChip) shown in `DeviceCard` header.

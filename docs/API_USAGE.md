@@ -13,10 +13,10 @@ Minimal API endpoints are composed via strategy classes that implement `IMinimal
 To add a new endpoint group, create a new strategy implementation in the API project and include its route mappings there.
 
 ### Quick Links
-- **Base URL**: `http://localhost:5000` (local) or `https://api.yourdomain.com` (production)
+- **Base URL**: `http://localhost:5000` on the Docker host, `http://<host>` (the UI address) from other machines
 - **API Version**: v1
-- **Documentation**: `http://localhost:5000/scalar/v1`
-- **OpenAPI Spec**: `http://localhost:5000/openapi/v1.json`
+- **Documentation** (development only): `http://localhost:5215/scalar/v1`
+- **OpenAPI Spec** (development only): `http://localhost:5215/openapi/v1.json`
 
 ---
 
@@ -374,11 +374,9 @@ done
 
 ## Rate Limiting
 
-Currently, LANdalf **does not implement rate limiting** in v1.0.
+Requests are limited to **300 per minute and client IP**. Further requests get `429 Too Many Requests`. The SignalR hub is not limited.
 
-**Planned (v1.2+):**
-- Rate limiting per IP
-- API token quota system
+Requests that change data (POST) and the SignalR hub also check the `Origin` header: browsers on other sites get `403 Forbidden`. Requests without an `Origin` header (curl, scripts) are not affected.
 
 ---
 
@@ -413,28 +411,7 @@ Current version is **v1**.
 
 ## API Client Libraries
 
-### Using the Generated Client (C#/.NET)
-
-The UI project includes an auto-generated API client (NSwag):
-
-```csharp
-using LANdalf.UI.ApiClient;
-
-var client = new LANdalfApiClient(httpClient);
-
-// Get all devices
-var devices = await client.GetPcDevicesAsync();
-
-// Create device
-await client.CreatePcDeviceAsync(new PcDeviceDTO
-{
-    Name = "New Device",
-    MacAddress = "AA:BB:CC:DD:EE:FF"
-});
-
-// Wake device
-await client.WakePcDeviceAsync(1);
-```
+In development, the API serves its OpenAPI spec at `/openapi/v1.json`. Use it to generate a client for your language. The UI uses a small hand-written client, see `src/UI/src/lib/api.ts`.
 
 ---
 

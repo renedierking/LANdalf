@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light;
+  --bg: #e4e1da;
+  --card: #fbfaf7;
+  --ink: #23211d;
+  --mute: #625d53;
+  --line: #c4bfb4;
+  --soft: #d5d1c7;
+  --pri: #23211d;
+  --onpri: #ffffff;
+  --err: #b3261e;
+  --focus: #0b57d0;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1d1b18;
+  --card: #2d2a26;
+  --ink: #f5f1e8;
+  --mute: #b0a99b;
+  --line: #4d483f;
+  --soft: #39352f;
+  --pri: #f5f1e8;
+  --onpri: #1d1b18;
+  --err: #ff9c92;
+  --focus: #8ab4ff;
+}
+
+@theme inline {
+  --font-sans: 'Outfit Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-pri: var(--pri);
+  --color-onpri: var(--onpri);
+  --color-err: var(--err);
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-ink min-h-dvh font-sans;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center rounded-[10px] px-4 disabled:opacity-50;
+}
+@utility btn-pri {
+  @apply btn bg-pri text-onpri font-semibold;
+}
+@utility btn-sec {
+  @apply btn border-line hover:bg-soft border;
+}
+@utility btn-icon {
+  @apply btn text-mute hover:bg-soft hover:text-ink w-11 px-0;
+}
+@utility field {
+  @apply border-line bg-bg text-ink mt-1 block h-11 w-full rounded-[10px] border px-3 text-base font-normal;
+}
