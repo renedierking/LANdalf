@@ -4,7 +4,7 @@ services:
     container_name: landalf-api
     network_mode: host
     environment:
-      - ASPNETCORE_URLS=http://+:5000
+      - ASPNETCORE_URLS=http://127.0.0.1:5000 # Reachable only through the UI (http://<host>/api)
       - Cors__FrontendUrl=http://localhost # Adjust if NGINX_PORT != 80, e.g. http://localhost:8080
       # Docker Desktop (Windows/macOS): WoL auto-detection sees the VM's virtual NIC, not your
       # real LAN. Uncomment and set your LAN broadcast address for magic packets to reach devices.

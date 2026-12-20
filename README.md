@@ -52,7 +52,7 @@ services:
     container_name: landalf-api
     network_mode: host
     environment:
-      - ASPNETCORE_URLS=http://+:5000
+      - ASPNETCORE_URLS=http://127.0.0.1:5000 # Reachable only through the UI (http://<host>/api)
       - Cors__FrontendUrl=http://localhost # Adjust if NGINX_PORT != 80, e.g. http://localhost:8080
       # Docker Desktop (Windows/macOS): Uncomment and set your LAN broadcast for WoL to work.
       # - WOL_BROADCASTS=192.168.178.255
@@ -84,8 +84,7 @@ docker compose up -d
 ```
 
 - **UI**: http://localhost
-- **API**: http://localhost:5000
-- **API Docs**: http://localhost:5000/scalar/v1
+- **API**: http://localhost/api/v1/pc-devices (through the UI; port 5000 is only reachable on the host itself)
 
 > **Custom UI port:** Set `NGINX_PORT` (e.g. `8080`) and update `Cors__FrontendUrl` accordingly (e.g. `http://localhost:8080`).
 

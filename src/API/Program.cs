@@ -5,6 +5,7 @@ using API.MinimalApi;
 using API.Services;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,7 @@ using Scalar.AspNetCore;
 using Serilog;
 using System.Diagnostics;
 using System.Text.Json;
+using System.Threading.RateLimiting;
 
 namespace API {
     public class Program {
@@ -84,6 +86,19 @@ namespace API {
 
                 Log.Information("CORS allowed origin: {FrontendUrl}", frontendUrl);
 
+                // nginx runs on the same host; only loopback proxies are trusted (framework default).
+                builder.Services.Configure<ForwardedHeadersOptions>(options =>
+                    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
+
+                builder.Services.AddRateLimiter(options => {
+                    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+                    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                        context.Request.Path.StartsWithSegments("/hubs")
+                            ? RateLimitPartition.GetNoLimiter("hubs")
+                            : RateLimitPartition.GetFixedWindowLimiter(
+                                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                                _ => new FixedWindowRateLimiterOptions { PermitLimit = 300, Window = TimeSpan.FromMinutes(1) }));
+                });
 
                 var app = builder.Build();
 
@@ -99,8 +114,11 @@ namespace API {
                     Log.Information("Database migrations applied successfully");
                 }
 
-                app.UseCors(corsPolicyName);
+                app.UseForwardedHeaders();
                 app.UseSerilogRequestLogging();
+                app.UseCors(corsPolicyName);
+                app.UseOriginGuard(frontendUrl);
+                app.UseRateLimiter();
 
                 // Global Exception-Handling for all Minimal-API-Endpoints
                 app.UseExceptionHandler(exceptionApp => {
@@ -134,7 +152,7 @@ namespace API {
                             statusCode: statusCode,
                             title: title,
                             type: null,
-                            detail: ex?.Message,
+                            detail: app.Environment.IsDevelopment() ? ex?.Message : null,
                             instance: context.Request.Path);
 
                         problem.Extensions["traceId"] = traceId;

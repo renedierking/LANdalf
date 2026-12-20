@@ -203,15 +203,17 @@ CREATE TABLE PcDevices (
 ## Security Considerations
 
 ### Current Implementation
-- ✅ HTTPS in production
+- ℹ️ HTTPS needs your own reverse proxy in front of the UI
 - ✅ CORS policy limiting frontend origin
 - ✅ No hardcoded secrets
 - ✅ Input validation on API layer
-- ✅ Error messages sanitized (no stack traces in production)
+- ✅ Origin check for write requests and SignalR (`OriginGuard`)
+- ✅ Rate limiting per client IP
+- ✅ API bound to loopback in Docker, reachable only through nginx
+- ✅ Error messages sanitized (no exception details in production)
 
 ### Future Enhancements
 - 🔄 Authentication & Authorization (v1.2+)
-- 🔄 Rate limiting on WoL endpoints
 - 🔄 Audit logging for device wake events
 - 🔄 API token support
 
@@ -224,7 +226,7 @@ CREATE TABLE PcDevices (
 services:
   landalf-api:
     - Container with ASP.NET Core API
-    - Exposes port 5000
+    - Listens on 127.0.0.1:5000
     - SQLite database volume
 
   landalf-ui:
@@ -234,7 +236,7 @@ services:
 
 Ports:
   8080: UI (via nginx)
-  5000: API
+  5000: API (loopback only)
 ```
 
 ### Database Volume

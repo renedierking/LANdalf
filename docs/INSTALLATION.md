@@ -19,9 +19,9 @@
 
 **What this means:**
 - The application uses your host machine's network directly
-- No port mapping needed (ports 5000 and 8080 are used directly)
+- No port mapping needed (ports 5000 and 80 are used directly)
 - WoL magic packets are properly broadcast on your network
-- Ports 5000 and 8080 must be available on your host
+- Ports 5000 and 80 must be available on your host
 
 **Platform Support:**
 - **Linux**: ✅ Full support - host network mode works natively
@@ -63,14 +63,15 @@ docker compose ps
 ```
 
 ### Access the Application
-- **UI**: http://localhost:8080
-- **API**: http://localhost:5000
-- **API Docs**: http://localhost:5000/scalar/v1
+- **UI**: http://localhost (or the port set in `NGINX_PORT`)
+- **API**: http://localhost/api/v1/pc-devices (through the UI)
+
+The interactive API docs (Scalar) are only available in development, see [Manual Setup](#manual-setup).
 
 ### Port Requirements
 LANdalf requires the following ports on your host:
-- **5000/TCP** - API server (HTTP)
-- **8080/TCP** - UI server (HTTP)
+- **80/TCP** - UI server (HTTP), configurable via `NGINX_PORT`
+- **5000/TCP** - API server (HTTP), bound to `127.0.0.1` only
 
 If these ports are already in use, you'll need to use manual setup instead.
 

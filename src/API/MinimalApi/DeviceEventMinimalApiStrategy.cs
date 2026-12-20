@@ -21,7 +21,8 @@ namespace API.MinimalApi {
                     operation.Description = "Returns paginated event history for the specified device, ordered by timestamp (newest first).";
                     return Task.CompletedTask;
                 })
-                .Produces<IReadOnlyList<DeviceEventDTO>>();
+                .Produces<IReadOnlyList<DeviceEventDTO>>()
+                .ProducesProblem((int)HttpStatusCode.BadRequest);
 
             group.MapGet("/device-events/{id}", (DeviceEventHandler handler, int id, CancellationToken ct) => handler.GetEventById(id, ct))
                 .AddOpenApiOperationTransformer((operation, context, ct) => {

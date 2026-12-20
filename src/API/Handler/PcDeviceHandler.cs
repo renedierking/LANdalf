@@ -6,6 +6,7 @@ using LANdalf.API.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using System.Net.NetworkInformation;
+using System.Net.Sockets;
 
 namespace API.Handler {
     public class PcDeviceHandler {
@@ -37,18 +38,8 @@ namespace API.Handler {
         }
 
         public async Task<IResult> AddDevice(PcCreateDto dto, CancellationToken cancellationToken) {
-            if (!PhysicalAddress.TryParse(dto.MacAddress, out var mac)) {
-                return CreateBadRequestResult("MAC-Address invalid");
-            }
-
-            IPAddress? ip = null;
-            if (dto.IpAddress != null && !IPAddress.TryParse(dto.IpAddress, out ip)) {
-                return CreateBadRequestResult("IP-Address invalid");
-            }
-
-            IPAddress? broadcast = null;
-            if (dto.BroadcastAddress != null && !IPAddress.TryParse(dto.BroadcastAddress, out broadcast)) {
-                return CreateBadRequestResult("Broadcast-Address invalid");
+            if (ValidateDevice(dto.Name, dto.GroupName, dto.MacAddress, dto.IpAddress, dto.BroadcastAddress, out var mac, out var ip, out var broadcast) is { } error) {
+                return CreateBadRequestResult(error);
             }
 
             var pc = new PcDevice {
@@ -70,16 +61,8 @@ namespace API.Handler {
             if (pc == null) {
                 return CreateNotFoundResult($"PC device with ID {id} not found");
             }
-            if (!PhysicalAddress.TryParse(dto.MacAddress, out var mac)) {
-                return CreateBadRequestResult("MAC-Address invalid");
-            }
-            IPAddress? ip = null;
-            if (dto.IpAddress != null && !IPAddress.TryParse(dto.IpAddress, out ip)) {
-                return CreateBadRequestResult("IP-Address invalid");
-            }
-            IPAddress? broadcast = null;
-            if (dto.BroadcastAddress != null && !IPAddress.TryParse(dto.BroadcastAddress, out broadcast)) {
-                return CreateBadRequestResult("Broadcast-Address invalid");
+            if (ValidateDevice(dto.Name, dto.GroupName, dto.MacAddress, dto.IpAddress, dto.BroadcastAddress, out var mac, out var ip, out var broadcast) is { } error) {
+                return CreateBadRequestResult(error);
             }
 
             pc.Name = dto.Name;
@@ -118,6 +101,37 @@ namespace API.Handler {
 
             _logger.LogDebug("Wake-on-LAN packet sent to device {DeviceId} ({DeviceName}, MAC: {MacAddress})", id, pc.Name, pc.MacAddress);
             return Results.Ok(new { message = $"Wake-on-LAN packet sent to {pc.Name}" });
+        }
+
+        private const int MaxNameLength = 64;
+
+        /// <summary>Returns an error message, or null when the input is valid.</summary>
+        private static string? ValidateDevice(
+            string? name, string? groupName, string? macAddress, string? ipAddress, string? broadcastAddress,
+            out PhysicalAddress mac, out IPAddress? ip, out IPAddress? broadcast) {
+            mac = PhysicalAddress.None;
+            ip = null;
+            broadcast = null;
+
+            if (string.IsNullOrWhiteSpace(name) || name.Length > MaxNameLength) {
+                return $"Name is required and must be {MaxNameLength} characters or less";
+            }
+            if (groupName?.Trim().Length > MaxNameLength) {
+                return $"Group must be {MaxNameLength} characters or less";
+            }
+            if (!PhysicalAddress.TryParse(macAddress, out var parsedMac) || parsedMac.GetAddressBytes().Length != 6) {
+                return "MAC-Address invalid";
+            }
+            mac = parsedMac;
+            if (ipAddress != null && !IPAddress.TryParse(ipAddress, out ip)) {
+                return "IP-Address invalid";
+            }
+            // Magic packets are sent over an IPv4 socket
+            if (broadcastAddress != null
+                && (!IPAddress.TryParse(broadcastAddress, out broadcast) || broadcast.AddressFamily != AddressFamily.InterNetwork)) {
+                return "Broadcast-Address invalid";
+            }
+            return null;
         }
 
         private IResult CreateBadRequestResult(string detail) {

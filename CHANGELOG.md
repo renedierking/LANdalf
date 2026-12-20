@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Updated vulnerable dependencies: `Microsoft.OpenApi` (GHSA-v5pm-xwqc-g5wc), SQLite (GHSA-2m69-gcr7-jv3q) and `Microsoft.AspNetCore.SignalR` (GHSA-334f-vvp4-7g6p).
+- **The sample compose files bind the API to `127.0.0.1`.** It is now reachable only through the UI (`http://<host>/api/...`). If you call port 5000 from other machines, switch to the UI port. Existing compose files keep working; change `ASPNETCORE_URLS` to `http://127.0.0.1:5000` to benefit.
+- Write requests and the SignalR hub reject foreign `Origin` headers, so other websites can no longer wake or delete devices. Behind a reverse proxy, forward the original `Host` header or set `Cors__FrontendUrl`.
+- Rate limiting: 300 requests per minute and client IP.
+- Stricter validation: name required (max. 64), group max. 64, MAC exactly 6 bytes, broadcast IPv4 only, history `limit` 1-100.
+- Exception messages are no longer returned outside development.
+
+### Fixed
+
+- Live status updates did not work in Docker because nginx did not forward `/hubs/`.
+- Timestamps were returned without a UTC marker and shown shifted by the time zone.
+
+
 ### Added
 
 - **Device Groups** — Organize devices into named categories (e.g., "Gaming", "Work", "Media Server"). New nullable `GroupName` field on `PcDevice` model enables lightweight categorization. Card view displays devices grouped by category with "Ungrouped" section for unassigned devices (sorted last). Table view includes filterable `GroupName` column. Group badge (MudChip) shown in `DeviceCard` header.

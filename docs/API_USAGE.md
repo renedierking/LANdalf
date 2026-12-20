@@ -13,10 +13,10 @@ Minimal API endpoints are composed via strategy classes that implement `IMinimal
 To add a new endpoint group, create a new strategy implementation in the API project and include its route mappings there.
 
 ### Quick Links
-- **Base URL**: `http://localhost:5000` (local) or `https://api.yourdomain.com` (production)
+- **Base URL**: `http://localhost:5000` on the Docker host, `http://<host>` (the UI address) from other machines
 - **API Version**: v1
-- **Documentation**: `http://localhost:5000/scalar/v1`
-- **OpenAPI Spec**: `http://localhost:5000/openapi/v1.json`
+- **Documentation** (development only): `http://localhost:5215/scalar/v1`
+- **OpenAPI Spec** (development only): `http://localhost:5215/openapi/v1.json`
 
 ---
 
@@ -374,11 +374,9 @@ done
 
 ## Rate Limiting
 
-Currently, LANdalf **does not implement rate limiting** in v1.0.
+Requests are limited to **300 per minute and client IP**. Further requests get `429 Too Many Requests`. The SignalR hub is not limited.
 
-**Planned (v1.2+):**
-- Rate limiting per IP
-- API token quota system
+Requests that change data (POST) and the SignalR hub also check the `Origin` header: browsers on other sites get `403 Forbidden`. Requests without an `Origin` header (curl, scripts) are not affected.
 
 ---
 
