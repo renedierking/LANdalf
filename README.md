@@ -39,11 +39,13 @@ LANdalf is a web-based Wake-on-LAN management platform built with .NET 10.0 and 
 
 ## Interface Preview
 
-![LANdalf Home Interface](docs/images/home-interface.png)
+![LANdalf devices](docs/images/devices-cards.png)
+
+![LANdalf schedules](docs/images/schedules.png)
 
 ## 🚀 Quick Start
 
-Create a `docker-compose.yaml`:
+Create a `compose.yml`:
 
 <!-- BEGIN_DOCKER_COMPOSE -->
 ```yaml
@@ -57,9 +59,6 @@ services:
       - Cors__FrontendUrl=http://localhost # Adjust if NGINX_PORT != 80, e.g. http://localhost:8080
       # Docker Desktop (Windows/macOS): Uncomment and set your LAN broadcast for WoL to work.
       # - WOL_BROADCASTS=192.168.178.255
-      - Serilog__MinimumLevel__Default=Information
-      - Serilog__MinimumLevel__Override__Microsoft.AspNetCore=Warning
-      - Serilog__MinimumLevel__Override__Microsoft.EntityFrameworkCore=Warning
     volumes:
       - api-data:/app/LANdalf_Data
       - api-logs:/app/logs
@@ -89,6 +88,8 @@ docker compose up -d
 
 > **Custom UI port:** Set `NGINX_PORT` (e.g. `8080`) and update `Cors__FrontendUrl` accordingly (e.g. `http://localhost:8080`).
 
+> **API Logging (Serilog):** Configure log levels and optional file logging in the **[Installation Guide](docs/INSTALLATION.md#serilog-logging-configuration)**.
+
 > **Docker Desktop (Windows/macOS):** WoL magic packets won't reach your LAN by default. Uncomment `WOL_BROADCASTS` in the compose file and set it to your LAN broadcast address (e.g. `192.168.178.255`). See the [WoL Setup Guide](docs/WOL_SETUP.md#docker-desktop-windowsmacos-packets-sent-to-wrong-network) for details.
 
 > For manual setup, platform-specific instructions, and troubleshooting, see the **[Installation Guide](docs/INSTALLATION.md)**.
@@ -100,52 +101,15 @@ docker compose up -d
 | 🚀 **[Installation & Setup](docs/INSTALLATION.md)** | Docker & manual installation, configuration, troubleshooting |
 | 🔧 **[Wake-on-LAN Setup](docs/WOL_SETUP.md)** | Device configuration, network setup, testing WoL |
 | 📡 **[API Usage Guide](docs/API_USAGE.md)** | API reference, examples, error handling |
+| 🛠️ **[Development Guide](docs/DEVELOPMENT.md)** | Build/test commands and development-specific patterns |
 | 🏗️ **[Architecture](ARCHITECTURE.md)** | System design, tech stack, data flow, database schema |
 | 🗺️ **[Roadmap](ROADMAP.md)** | Planned features and enhancements |
 
 ## 🛠️ Development
 
-```bash
-dotnet run --project src/API      # API on http://localhost:5215
-dotnet test                      # API tests
+Build/test commands and development patterns are documented in the **[Development Guide](docs/DEVELOPMENT.md)**.
 
-cd src/UI
-npm ci
-npm run dev                      # UI on http://localhost:5173, uses the API above
-npm run check && npm test        # UI type check and tests
-
-docker compose -f dev/docker/docker-compose.yaml build   # Docker images (from the repository root)
-```
-
-### Minimal API extension pattern
-
-LANdalf uses a strategy pattern for Minimal API endpoint registration:
-
-- Implement `IMinimalApiStrategy` in the API project.
-- Register strategies through `AddMinimalApiStrategies()` (assembly scanning via `TryAddEnumerable` for idempotent registration).
-- Strategies are applied in `Program.cs` via `MapMinimalApiStrategies(...)`.
-
-This keeps `Program.cs` focused on composition and makes new endpoint groups plug-in friendly.
-
-### Device monitoring configuration
-
-The `DeviceMonitoringService` (in `src/API/Services/`) runs as a background `IHostedService` that automatically pings devices to track their online/offline status. Configuration is managed through the IOptions pattern in `appsettings.json`:
-
-```json
-"DeviceMonitoring": {
-  "Enabled": true,
-  "IntervalSeconds": 30,
-  "TimeoutMilliseconds": 2000
-}
-```
-
-- **Enabled**: Toggle device monitoring on/off
-- **IntervalSeconds**: How often to ping devices (minimum 5 seconds)
-- **TimeoutMilliseconds**: Ping timeout threshold (minimum 100ms)
-
-Status changes are broadcast to connected clients via SignalR's `DeviceStatusHub`, enabling real-time UI updates without polling.
-
-See **[CONTRIBUTING.md](CONTRIBUTING.md)** for prerequisites, project structure, and development guidelines.
+See **[CONTRIBUTING.md](CONTRIBUTING.md)** for workflow and contribution guidelines.
 
 ## 🤝 Contributing
 
