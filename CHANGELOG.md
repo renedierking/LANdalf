@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-- Updated vulnerable dependencies: `Microsoft.OpenApi` (GHSA-v5pm-xwqc-g5wc), SQLite (GHSA-2m69-gcr7-jv3q) and `Microsoft.AspNetCore.SignalR` (GHSA-334f-vvp4-7g6p).
+- Updated the .NET packages to 10.0.16, which fixes a denial-of-service vulnerability in SignalR (GHSA-334f-vvp4-7g6p).
 - **The sample compose files bind the API to `127.0.0.1`.** It is now reachable only through the UI (`http://<host>/api/...`). If you call port 5000 from other machines, switch to the UI port. Existing compose files keep working; change `ASPNETCORE_URLS` to `http://127.0.0.1:5000` to benefit.
 - Write requests and the SignalR hub reject foreign `Origin` headers, so other websites can no longer wake or delete devices. Behind a reverse proxy, forward the original `Host` header or set `Cors__FrontendUrl`.
 - Rate limiting: 300 requests per minute and client IP.
