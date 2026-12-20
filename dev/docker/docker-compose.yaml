@@ -7,7 +7,7 @@ services:
     container_name: api
     network_mode: host
     environment:
-      - ASPNETCORE_URLS=http://+:5000
+      - ASPNETCORE_URLS=http://127.0.0.1:5000 # Reachable only through the UI (http://<host>/api)
       - Cors__FrontendUrl=http://localhost:8080
       # Docker Desktop (Windows/macOS): Uncomment and set your LAN broadcast address.
       # - WOL_BROADCASTS=192.168.178.255
