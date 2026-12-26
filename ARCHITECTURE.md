@@ -205,7 +205,7 @@ CREATE TABLE PcDevices (
 - ✅ Error messages sanitized (no exception details in production)
 
 ### Future Enhancements
-- 🔄 Authentication & Authorization (v1.2+)
+- 🔄 Authentication & Authorization (see [Roadmap](ROADMAP.md))
 - 🔄 Audit logging for device wake events
 - 🔄 API token support
 

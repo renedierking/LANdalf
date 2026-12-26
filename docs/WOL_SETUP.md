@@ -460,6 +460,5 @@ For directed broadcast (specific IP + port):
 ## Support
 
 - 🐛 [Report WoL Issues](https://github.com/renedierking/LANdalf/issues)
-- 💬 [Ask for Help](https://github.com/renedierking/LANdalf/discussions)
 - 📖 [Main Documentation](../README.md)
 
