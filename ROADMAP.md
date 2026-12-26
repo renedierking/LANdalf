@@ -4,22 +4,33 @@
 
 LANdalf aims to be the most intuitive and feature-rich Wake-on-LAN management platform for modern networks. We're committed to simplicity, reliability, and open-source excellence.
 
-## Current Status: v1.0.0 (Released)
+## Current Status: v1.2.0 (Released)
 
-The initial public release includes core WoL functionality with a modern web interface and comprehensive API.
+Version 1.2.0 was released on 2026-12-20. See the [Changelog](CHANGELOG.md) for all details.
+
+---
+
+## Released
+
+### v1.2.0 New Frontend & Security
+
+- [x] **New Web Interface**: Rewritten in Svelte, every device is a switch that lights up when the device is online
+- [x] **Device Search**: Find devices with a search field
+- [x] **System Theme**: Light or dark mode follows the system until you choose one
+- [x] **Security Hardening**: Origin check, rate limiting, stricter input validation, API reachable only through the UI
+
+### v1.1
+
+- [x] **Status Monitoring**: Ping-based device status checks
+- [x] **Device Groups**: Organize devices into categories (e.g., "Gaming", "Work", "Media Server")
+- [x] **Scheduled Wake**: Wake devices once or on selected weekdays
+- [x] **Device History**: Track online, offline and wake events with timestamps
 
 ---
 
 ## Planned Features
 
-### v1.1.0 (In Progress)
-
-- [x] ** Status Monitoring**: Ping-based device status checks
-- [x] **Device Groups**: Organize devices into categories (e.g., "Gaming", "Work", "Media Server")
-- [x] **Scheduled Wake**: Schedule devices to wake at specific times or intervals
-- [x] **Device History**: Track wake/sleep events with timestamps
-
-### v1.2.0 Polish & Accessibility
+### v1.3.0 Polish & Accessibility
 
 - [ ] **Enhanced Status Monitoring**: Improve beyond basic ping
 - [ ] **Device Notes/Description**: Free-text notes field per device (firmware version, location, owner)
@@ -28,14 +39,14 @@ The initial public release includes core WoL functionality with a modern web int
 - [ ] **Import/Export**: Backup and restore device configurations
 - [ ] **Network Auto-Discovery**: ARP scan or mDNS discovery to suggest devices for import, reducing manual MAC entry errors
 
-### v1.3.0 Security & Integrations
+### v1.4.0 Security & Integrations
 
 - [ ] **User Management**: Multi-user support with role-based access control (Admin/User)
 - [ ] **API Token Authentication**: Secure API access for third-party integrations
 - [ ] **Notification Alerts**: Webhook or email when a device goes offline unexpectedly or fails to wake after N attempts (ties into Device History)
 - [ ] **Grafana / Metrics Endpoint**: Expose Prometheus-compatible metrics (online device count, ping latency averages, wake success rate) for home-lab monitoring stacks
 
-### v1.4.0 Advanced Features
+### v1.5.0 Advanced Features
 
 - [ ] **Health Dashboard**: Summary page showing online/offline device counts, recent wake activity, and per-group uptime percentages (builds on Device History + Groups)
 - [ ] **Remote Shutdown/Sleep**: Complement WoL with SSH or WMI-based shutdown commands (opt-in per device), making it a full power lifecycle manager
@@ -62,9 +73,7 @@ The initial public release includes core WoL functionality with a modern web int
 
 ### Security
 
-- Rate limiting on API endpoints
 - HTTPS enforcement in production
-- Input validation hardening
 - Security audit and penetration testing
 
 ### Documentation
@@ -95,8 +104,7 @@ The initial public release includes core WoL functionality with a modern web int
 
 We welcome community feedback and contributions! Check the following:
 
-- **Report Bugs**: [GitHub Issues](https://github.com/renedierking/LANdalf/issues)
-- **Request Features**: [GitHub Discussions](https://github.com/renedierking/LANdalf/discussions)
+- **Report Bugs and Request Features**: [GitHub Issues](https://github.com/renedierking/LANdalf/issues)
 - **Contribute Code**: See [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ---
@@ -113,6 +121,5 @@ We aim for quarterly releases with the following pattern:
 
 ## Questions?
 
-- 💬 **Discussions**: Use [GitHub Discussions](https://github.com/renedierking/LANdalf/discussions) for ideas and questions
-- 🐛 **Bug Reports**: Open an [Issue](https://github.com/renedierking/LANdalf/issues) if you find a problem
+- 🐛 **Questions, Ideas and Bugs**: Open an [Issue](https://github.com/renedierking/LANdalf/issues)
 - 🔒 **Security**: See [SECURITY.md](SECURITY.md) for vulnerability reporting

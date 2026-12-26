@@ -4,131 +4,83 @@
 
 ### *"You Shall Not Sleep!"*
 
-**A Modern Wake-on-LAN Management Platform**
+Wake the computers on your network from the browser.<br>
+Self-hosted, open source, running in two small containers.
 
-[![Latest Release](https://img.shields.io/github/v/release/renedierking/LANdalf?include_prereleases&label=Release&color=brightgreen)](https://github.com/renedierking/LANdalf/releases)
+[![Release](https://img.shields.io/github/v/release/renedierking/LANdalf?include_prereleases&label=Release&color=brightgreen)](https://github.com/renedierking/LANdalf/releases)
 [![Build and Test](https://github.com/renedierking/LANdalf/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/renedierking/LANdalf/actions/workflows/build-and-test.yml)
-[![.NET Version](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)](https://svelte.dev/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-[Features](#-features) • [Quick Start](#-quick-start) • [Docs](#-documentation) • [Contributing](#-contributing)
+[Quick start](#quick-start) · [Configuration](#configuration) · [Documentation](#documentation) · [Changelog](CHANGELOG.md)
+
+<img src="docs/images/devices-cards.png" alt="Device overview: each device is a switch, grouped by category, and lit up when the device is online" width="850">
 
 </div>
 
----
+## Features
 
-## 📖 About
+- **Wake with one click:** every device is a switch that lights up when the device is online.
+- **Live status:** LANdalf pings your devices in the background and updates the page without a reload.
+- **Schedules:** wake a device once or on selected weekdays.
+- **History:** see when a device came online, went offline or was sent a wake command.
+- **Groups and search:** sort devices into groups such as "Gaming" or "Work" and find them quickly.
+- **Light and dark mode:** follows your system until you choose one.
+- **REST API:** wake and manage devices from your own scripts. See the [API guide](docs/API_USAGE.md).
 
-LANdalf is a web-based Wake-on-LAN management platform built with .NET 10.0 and Svelte. It lets you manage network devices and wake them remotely — deployable in seconds via Docker Compose.
+<div align="center">
+<img src="docs/images/schedules.png" alt="Schedules with wake time, weekdays and an on/off switch" width="850">
+</div>
 
-## ✨ Features
+## Quick start
 
-- **Device Management** — Add, edit, and organize network devices with MAC address storage
-- **Device Groups** — Organize devices into named categories (e.g., "Gaming", "Work", "Media Server") for better organization. Devices are shown by group and can be searched
-- **Wake-on-LAN** — Send magic packets to wake sleeping devices remotely
-- **Real-time Device Monitoring** — Automatic background pinging tracks online/offline status with configurable intervals (default 30s)
-- **Live Status Updates** — SignalR WebSocket integration provides instant UI updates when device status changes (no manual refresh needed)
-- **Online Timestamp Tracking** — See when devices came online with user-friendly time display ("5 minutes ago", "2 hours ago")
-- **Wake Schedules** — Wake devices once or on selected weekdays
-- **Light and dark mode** — Follows your system until you choose one
-- **Notifications** — Toast notifications for add, edit, delete, and WoL actions
-- **RESTful API** — Versioned API with OpenAPI documentation ([API Guide](docs/API_USAGE.md))
-- **Docker Ready** — One-command deployment, cross-platform (Windows, Linux, macOS)
-
-## Interface Preview
-
-![LANdalf devices](docs/images/devices-cards.png)
-
-![LANdalf schedules](docs/images/schedules.png)
-
-## 🚀 Quick Start
-
-Create a `compose.yml`:
-
-<!-- BEGIN_DOCKER_COMPOSE -->
-```yaml
-services:
-  api:
-    image: ghcr.io/renedierking/landalf-api:latest
-    container_name: landalf-api
-    network_mode: host
-    environment:
-      - ASPNETCORE_URLS=http://127.0.0.1:5000 # Reachable only through the UI (http://<host>/api)
-      - Cors__FrontendUrl=http://localhost # Adjust if NGINX_PORT != 80, e.g. http://localhost:8080
-      # Docker Desktop (Windows/macOS): Uncomment and set your LAN broadcast for WoL to work.
-      # - WOL_BROADCASTS=192.168.178.255
-    volumes:
-      - api-data:/app/LANdalf_Data
-      - api-logs:/app/logs
-    restart: unless-stopped
-
-  ui:
-    image: ghcr.io/renedierking/landalf-ui:latest
-    container_name: landalf-ui
-    network_mode: host
-    environment:
-      - NGINX_PORT=80 # Change to any free port, then update Cors__FrontendUrl above
-    depends_on:
-      - api
-    restart: unless-stopped
-volumes:
-  api-data:
-  api-logs:
-```
-<!-- END_DOCKER_COMPOSE -->
+You need Docker with Compose. The images support amd64 and arm64, so a 64-bit Raspberry Pi works too.
 
 ```bash
+curl -O https://raw.githubusercontent.com/renedierking/LANdalf/master/docker-compose.yaml
 docker compose up -d
 ```
 
-- **UI**: http://localhost
-- **API**: http://localhost/api/v1/pc-devices (through the UI; port 5000 is only reachable on the host itself)
+Open **http://localhost**, or the address of your server, and add your first device. If port 80 is already in use, change `NGINX_PORT` in [docker-compose.yaml](docker-compose.yaml).
 
-> **Custom UI port:** Set `NGINX_PORT` (e.g. `8080`) and update `Cors__FrontendUrl` accordingly (e.g. `http://localhost:8080`).
+The device itself must also allow Wake-on-LAN in its BIOS and network adapter settings. The [Wake-on-LAN guide](docs/WOL_SETUP.md) shows how.
 
-> **API Logging (Serilog):** Configure log levels and optional file logging in the **[Installation Guide](docs/INSTALLATION.md#serilog-logging-configuration)**.
+> [!IMPORTANT]
+> **Docker Desktop on Windows and macOS** needs two extra steps:
+> 1. [Enable host networking](docs/INSTALLATION.md#important-host-network-mode) (Docker Desktop 4.34 or later).
+> 2. Set `WOL_BROADCASTS` to the broadcast address of your network, for example `192.168.178.255`. Otherwise the wake packets [never leave the Docker VM](docs/WOL_SETUP.md#docker-desktop-windowsmacos-packets-sent-to-wrong-network).
 
-> **Docker Desktop (Windows/macOS):** WoL magic packets won't reach your LAN by default. Uncomment `WOL_BROADCASTS` in the compose file and set it to your LAN broadcast address (e.g. `192.168.178.255`). See the [WoL Setup Guide](docs/WOL_SETUP.md#docker-desktop-windowsmacos-packets-sent-to-wrong-network) for details.
+> [!WARNING]
+> LANdalf has no login. Anyone who can open the page can wake, edit and delete devices. Keep it inside your home network or VPN, or put a reverse proxy with authentication in front of it.
 
-> For manual setup, platform-specific instructions, and troubleshooting, see the **[Installation Guide](docs/INSTALLATION.md)**.
+## Configuration
 
-## 📚 Documentation
+Set these as environment variables in `docker-compose.yaml`:
 
-| Guide | Description |
-|-------|-------------|
-| 🚀 **[Installation & Setup](docs/INSTALLATION.md)** | Docker & manual installation, configuration, troubleshooting |
-| 🔧 **[Wake-on-LAN Setup](docs/WOL_SETUP.md)** | Device configuration, network setup, testing WoL |
-| 📡 **[API Usage Guide](docs/API_USAGE.md)** | API reference, examples, error handling |
-| 🛠️ **[Development Guide](docs/DEVELOPMENT.md)** | Build/test commands and development-specific patterns |
-| 🏗️ **[Architecture](ARCHITECTURE.md)** | System design, tech stack, data flow, database schema |
-| 🗺️ **[Roadmap](ROADMAP.md)** | Planned features and enhancements |
+| Variable | Service | Default | Purpose |
+|----------|---------|---------|---------|
+| `NGINX_PORT` | `ui` | `80` | Port of the web interface |
+| `Cors__FrontendUrl` | `api` | `http://localhost` | Address shown in the browser. Needed if a reverse proxy does not forward the original `Host` header |
+| `WOL_BROADCASTS` | `api` | not set | Additional broadcast addresses for wake packets, separated by commas |
+| `DeviceMonitoring__IntervalSeconds` | `api` | `30` | Seconds between status checks (minimum 5) |
+| `Serilog__File__Enabled` | `api` | `false` | Also write logs to files |
 
-## 🛠️ Development
+The [installation guide](docs/INSTALLATION.md) covers logging, updates, setup without Docker and troubleshooting.
 
-Build/test commands and development patterns are documented in the **[Development Guide](docs/DEVELOPMENT.md)**.
+**Good to know:** schedules are stored in UTC, so they shift by an hour when daylight saving time starts or ends.
 
-See **[CONTRIBUTING.md](CONTRIBUTING.md)** for workflow and contribution guidelines.
+## Documentation
 
-## 🤝 Contributing
+| Guide | Content |
+|-------|---------|
+| [Installation](docs/INSTALLATION.md) | Docker and manual setup, configuration, troubleshooting |
+| [Wake-on-LAN](docs/WOL_SETUP.md) | Preparing devices and network, testing |
+| [API](docs/API_USAGE.md) | Endpoints, examples, error handling |
+| [Development](docs/DEVELOPMENT.md) | Building, running and testing locally |
+| [Architecture](ARCHITECTURE.md) | System design, data flow, database schema |
+| [Roadmap](ROADMAP.md) | Planned features |
 
-Contributions are welcome! Please read the **[Contributing Guide](CONTRIBUTING.md)** for the workflow and guidelines.
+## Contributing
 
-## 📄 License
+Bug reports, ideas and pull requests are welcome. Open an [issue](https://github.com/renedierking/LANdalf/issues) or read the [contributing guide](CONTRIBUTING.md). Please report vulnerabilities as described in the [security policy](SECURITY.md).
 
-MIT — see [LICENSE](LICENSE) for details.
-
-## 📞 Support
-
-- [GitHub Issues](https://github.com/renedierking/LANdalf/issues) · [GitHub Discussions](https://github.com/renedierking/LANdalf/discussions)
-
----
-
-<div align="center">
-
-Made with ❤️ by [renedierking](https://github.com/renedierking)
-
-**If you find LANdalf helpful, please consider giving it a ⭐!**
-
-</div>
+LANdalf is built with .NET 10, Svelte 5, SignalR and SQLite, and released under the [MIT License](LICENSE).

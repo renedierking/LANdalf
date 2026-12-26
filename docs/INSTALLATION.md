@@ -365,5 +365,4 @@ dotnet build LANdalf.slnx
 - 📖 [Main Documentation](../README.md)
 - 🏗️ [Architecture Guide](../ARCHITECTURE.md)
 - 🐛 [Report Issues](https://github.com/renedierking/LANdalf/issues)
-- 💬 [Ask Questions](https://github.com/renedierking/LANdalf/discussions)
 

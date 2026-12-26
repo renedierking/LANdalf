@@ -22,11 +22,10 @@ To add a new endpoint group, create a new strategy implementation in the API pro
 
 ## Authentication
 
-Currently, LANdalf v1.0 has **no authentication** — it assumes trusted local network access.
+Currently, LANdalf has **no authentication** — it assumes trusted local network access. Authentication is planned, see the [Roadmap](../ROADMAP.md).
 
 **Security Note**: Don't expose the API to untrusted networks. In production:
 - Use a VPN or private network
-- Consider authentication implementation (planned for v1.2)
 - Use reverse proxy with auth layer
 
 ---
@@ -441,4 +440,3 @@ In development, the API serves its OpenAPI spec at `/openapi/v1.json`. Use it to
 - 📖 [Full Documentation](../README.md)
 - 🏗️ [Architecture](../ARCHITECTURE.md)
 - 🐛 [Report Issues](https://github.com/renedierking/LANdalf/issues)
-- 💬 [Ask Questions](https://github.com/renedierking/LANdalf/discussions)
