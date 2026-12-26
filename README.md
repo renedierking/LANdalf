@@ -5,7 +5,7 @@
 ### *"You Shall Not Sleep!"*
 
 Wake the computers on your network from the browser.<br>
-Self-hosted, open source, running in two small containers.
+Self-hosted, open source, running in a single container.
 
 [![Release](https://img.shields.io/github/v/release/renedierking/LANdalf?include_prereleases&label=Release&color=brightgreen)](https://github.com/renedierking/LANdalf/releases)
 [![Build and Test](https://github.com/renedierking/LANdalf/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/renedierking/LANdalf/actions/workflows/build-and-test.yml)
@@ -36,11 +36,13 @@ Self-hosted, open source, running in two small containers.
 You need Docker with Compose. The images support amd64 and arm64, so a 64-bit Raspberry Pi works too.
 
 ```bash
-curl -O https://raw.githubusercontent.com/renedierking/LANdalf/master/docker-compose.yaml
+curl -O https://raw.githubusercontent.com/renedierking/LANdalf/master/all-in-one/compose.yml
 docker compose up -d
 ```
 
-Open **http://localhost**, or the address of your server, and add your first device. If port 80 is already in use, change `NGINX_PORT` in [docker-compose.yaml](docker-compose.yaml).
+Open **http://localhost:8080**, or the address of your server with port 8080, and add your first device. If the port is already in use, change `ASPNETCORE_HTTP_PORTS` in [compose.yml](all-in-one/compose.yml).
+
+### Before the first wake
 
 The device itself must also allow Wake-on-LAN in its BIOS and network adapter settings. The [Wake-on-LAN guide](docs/WOL_SETUP.md) shows how.
 
@@ -52,17 +54,23 @@ The device itself must also allow Wake-on-LAN in its BIOS and network adapter se
 > [!WARNING]
 > LANdalf has no login. Anyone who can open the page can wake, edit and delete devices. Keep it inside your home network or VPN, or put a reverse proxy with authentication in front of it.
 
+### Separate containers for UI and API
+
+LANdalf is also available as two images, `landalf-ui` (nginx) and `landalf-api`. Use [docker-compose.yaml](docker-compose.yaml) for this setup. Existing installations keep working. To move to the single container and keep your data, follow the [installation guide](docs/INSTALLATION.md#switching-from-the-two-containers).
+
 ## Configuration
 
-Set these as environment variables in `docker-compose.yaml`:
+Set these under `environment` in `compose.yml`:
 
-| Variable | Service | Default | Purpose |
-|----------|---------|---------|---------|
-| `NGINX_PORT` | `ui` | `80` | Port of the web interface |
-| `Cors__FrontendUrl` | `api` | `http://localhost` | Address shown in the browser. Needed if a reverse proxy does not forward the original `Host` header |
-| `WOL_BROADCASTS` | `api` | not set | Additional broadcast addresses for wake packets, separated by commas |
-| `DeviceMonitoring__IntervalSeconds` | `api` | `30` | Seconds between status checks (minimum 5) |
-| `Serilog__File__Enabled` | `api` | `false` | Also write logs to files |
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `ASPNETCORE_HTTP_PORTS` | `8080` | Port of LANdalf, 1024 or higher |
+| `WOL_BROADCASTS` | not set | Additional broadcast addresses for wake packets, separated by commas |
+| `Cors__FrontendUrl` | not set | Address shown in the browser. Only needed if a reverse proxy does not forward the original `Host` header |
+| `DeviceMonitoring__IntervalSeconds` | `30` | Seconds between status checks (minimum 5) |
+| `Serilog__File__Enabled` | `false` | Also write logs to files |
+
+With separate containers, set the port with `NGINX_PORT` on the `ui` service and everything else on the `api` service.
 
 The [installation guide](docs/INSTALLATION.md) covers logging, updates, setup without Docker and troubleshooting.
 

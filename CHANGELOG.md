@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- All-in-one Docker image `ghcr.io/renedierking/landalf` with UI and API in one container, and a compose file for it (`all-in-one/compose.yml`). This is now the recommended setup. The two separate images stay available, existing installations keep working.
+
 ### Fixed
 
 - The `latest` Docker images show the real version instead of `v0.0.0`.
