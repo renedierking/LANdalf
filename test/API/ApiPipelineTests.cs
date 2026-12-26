@@ -18,13 +18,13 @@ using Xunit;
 namespace API.Tests;
 
 /// <summary>Runs the real pipeline (middleware, routing, SQLite) in Production mode with a temporary database.</summary>
-public sealed class ApiFactory : WebApplicationFactory<Program> {
+public class ApiFactory : WebApplicationFactory<Program> {
     public const string SecretMessage = "internal detail that must not leak";
-    private readonly string _root = Directory.CreateTempSubdirectory("landalf-tests-").FullName;
+    protected string Root { get; } = Directory.CreateTempSubdirectory("landalf-tests-").FullName;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) {
         builder.UseEnvironment("Production");
-        builder.UseContentRoot(_root);
+        builder.UseContentRoot(Root);
         builder.UseSetting("DeviceMonitoring:Enabled", "false");
         builder.UseSetting("WakeSchedule:Enabled", "false");
         builder.UseSetting("Cors:FrontendUrl", "http://frontend.test:8080/");
@@ -38,8 +38,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program> {
     protected override void Dispose(bool disposing) {
         base.Dispose(disposing);
         SqliteConnection.ClearAllPools();
-        if (Directory.Exists(_root)) {
-            Directory.Delete(_root, recursive: true);
+        if (Directory.Exists(Root)) {
+            Directory.Delete(Root, recursive: true);
         }
     }
 
@@ -60,6 +60,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program> {
     }
 }
 
+[Collection("Api pipeline")]
 public class ApiPipelineTests : IClassFixture<ApiFactory> {
     private readonly ApiFactory _factory;
     private readonly CancellationToken _ct = TestContext.Current.CancellationToken;

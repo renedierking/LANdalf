@@ -231,6 +231,9 @@ Ports:
   5000: API (loopback only)
 ```
 
+### All-in-One Image
+The `Dockerfile` in the repository root copies the static files of the UI image into the `wwwroot` folder of the API image. If that folder has an `index.html`, the API serves the UI itself (`UiHosting`), with the same headers as `src/UI/nginx.conf`. Default port: 8080. The compose file is `all-in-one/compose.yml`.
+
 ### Database Volume
 - Path: `LANdalf_Data/landalf.db`
 - Persisted between container restarts

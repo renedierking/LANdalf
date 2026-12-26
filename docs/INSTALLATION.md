@@ -1,13 +1,66 @@
 # Installation & Setup Guides
 
 ## Quick Links
-- [Docker Compose (Recommended)](#docker-compose-recommended)
+- [All-in-One Container (Recommended)](#all-in-one-container-recommended)
+- [Separate Containers](#separate-containers)
 - [Manual Setup](#manual-setup)
 - [Troubleshooting](#troubleshooting)
 
 ---
 
-## Docker Compose (Recommended)
+## All-in-One Container (Recommended)
+
+The image `ghcr.io/renedierking/landalf` contains the UI and the API in one container. The API serves the UI itself, so there is no nginx and only one port.
+
+You need [Docker](https://www.docker.com/products/docker-desktop) with Compose. Download [compose.yml](../all-in-one/compose.yml) into an empty folder and start it:
+
+```bash
+curl -O https://raw.githubusercontent.com/renedierking/LANdalf/master/all-in-one/compose.yml
+docker compose up -d
+```
+
+- **UI**: http://localhost:8080
+- **API**: http://localhost:8080/api/v1/pc-devices
+
+The notes on [host network mode](#important-host-network-mode) apply here too. Change these settings under `environment` in `compose.yml`:
+
+| Setting | Variable |
+|---------|----------|
+| Port | `ASPNETCORE_HTTP_PORTS` (default `8080`). Use 1024 or higher, because LANdalf does not run as root |
+| Wake packets on Docker Desktop | `WOL_BROADCASTS`, for example `192.168.178.255` |
+| Other API settings | Same variables as for the `api` service. `NGINX_PORT` has no effect |
+
+### Switching from the Two Containers
+
+Both setups use the same database and the same volume names. If you switch in the same folder, your devices and schedules stay. Stop the old containers first, because two running instances would send scheduled wake packets twice.
+
+```bash
+# In the folder with your docker-compose.yaml
+docker compose down                                  # keeps the data; do not add -v
+mv docker-compose.yaml docker-compose.yaml.bak
+curl -O https://raw.githubusercontent.com/renedierking/LANdalf/master/all-in-one/compose.yml
+docker compose up -d
+```
+
+Move your own settings such as `WOL_BROADCASTS` to the new file. The address changes to port 8080.
+
+### Without Compose
+
+```bash
+docker run -d --name landalf --network host --restart unless-stopped \
+  -v landalf-data:/app/LANdalf_Data \
+  ghcr.io/renedierking/landalf:latest
+```
+
+### Updating
+
+With Compose, see [Upgrading](#docker). Without Compose, run `docker pull ghcr.io/renedierking/landalf:latest` and `docker rm -f landalf`, then the `docker run` command again. The data stays in the volume.
+
+---
+
+## Separate Containers
+
+This setup runs the UI (nginx) and the API in two containers.
 
 ### Prerequisites
 - Docker & Docker Compose installed ([Download](https://www.docker.com/products/docker-desktop))
@@ -19,9 +72,9 @@
 
 **What this means:**
 - The application uses your host machine's network directly
-- No port mapping needed (ports 5000 and 80 are used directly)
+- No port mapping needed, the ports are used directly
 - WoL magic packets are properly broadcast on your network
-- Ports 5000 and 80 must be available on your host
+- The ports must be available on your host: 8080 for the all-in-one container, 80 and 5000 for separate containers
 
 **Platform Support:**
 - **Linux**: ✅ Full support - host network mode works natively

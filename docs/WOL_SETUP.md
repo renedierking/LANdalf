@@ -308,6 +308,8 @@ services:
       - WOL_BROADCASTS=192.168.178.255   # ← your actual LAN broadcast
 ```
 
+With the [all-in-one image](INSTALLATION.md#all-in-one-container-recommended), the file is `compose.yml` and the service is called `landalf` instead of `api`, also in the log command below.
+
 To find your LAN broadcast address:
 ```powershell
 # Windows PowerShell

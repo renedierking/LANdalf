@@ -13,6 +13,9 @@ npm run check && npm test        # UI type check and tests
 
 # Docker images, from the repository root
 docker compose -f dev/docker/docker-compose.yaml build
+
+# All-in-one image, made from the two images above
+docker build -t landalf --build-arg API_IMAGE=landalf-api --build-arg UI_IMAGE=landalf-ui .
 ```
 
 You need the .NET 10 SDK and Node.js 26 LTS.

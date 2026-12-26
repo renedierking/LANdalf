@@ -13,6 +13,7 @@ env:
   REGISTRY: ghcr.io
   API_IMAGE: ghcr.io/renedierking/landalf-api
   UI_IMAGE: ghcr.io/renedierking/landalf-ui
+  ALL_IN_ONE_IMAGE: ghcr.io/renedierking/landalf
 
 permissions:
   contents: read
@@ -63,6 +64,7 @@ jobs:
             type=semver,pattern={{major}}
 
       - name: Build and push API image
+        id: build-api
         uses: docker/build-push-action@v7
         with:
           context: src/API
@@ -89,6 +91,7 @@ jobs:
             type=semver,pattern={{major}}
 
       - name: Build and push UI image
+        id: build-ui
         uses: docker/build-push-action@v7
         with:
           context: src/UI
@@ -100,3 +103,28 @@ jobs:
           build-args: VERSION=${{ steps.version.outputs.value }}
           cache-from: type=gha,scope=ui
           cache-to: type=gha,mode=max,scope=ui
+
+      # --- All-in-one image, made from the two images above ---
+      - name: Extract metadata for all-in-one image
+        id: meta-all-in-one
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.ALL_IN_ONE_IMAGE }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern=v{{version}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
+
+      - name: Build and push all-in-one image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta-all-in-one.outputs.tags }}
+          labels: ${{ steps.meta-all-in-one.outputs.labels }}
+          build-args: |
+            API_IMAGE=${{ env.API_IMAGE }}@${{ steps.build-api.outputs.digest }}
+            UI_IMAGE=${{ env.UI_IMAGE }}@${{ steps.build-ui.outputs.digest }}

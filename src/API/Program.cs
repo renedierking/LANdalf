@@ -119,6 +119,7 @@ namespace API {
                 }
 
                 app.UseForwardedHeaders();
+                app.UseUi();
                 app.UseSerilogRequestLogging();
                 app.UseCors(corsPolicyName);
                 app.UseOriginGuard(frontendUrl);

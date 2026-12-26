@@ -1,0 +1,16 @@
+services:
+  landalf:
+    image: ghcr.io/renedierking/landalf:latest
+    container_name: landalf
+    network_mode: host
+    environment:
+      - ASPNETCORE_HTTP_PORTS=8080 # Change to any free port from 1024 up (LANdalf does not run as root)
+      # Docker Desktop (Windows/macOS): Uncomment and set your LAN broadcast for WoL to work.
+      # - WOL_BROADCASTS=192.168.178.255
+    volumes: # Same names as in docker-compose.yaml, so switching in the same folder keeps the data
+      - api-data:/app/LANdalf_Data
+      - api-logs:/app/logs
+    restart: unless-stopped
+volumes:
+  api-data:
+  api-logs:
