@@ -26,14 +26,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Extract version from tag
+      - name: Determine version
         id: version
         run: |
           if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
-            echo "value=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
+            version="${GITHUB_REF#refs/tags/v}"
           else
-            echo "value=0.0.0" >> "$GITHUB_OUTPUT"
+            version=$(grep -oP '(?<=<Version>)[^<]+' Directory.Build.props)
           fi
+          echo "value=$version" >> "$GITHUB_OUTPUT"
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
